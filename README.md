@@ -1,5 +1,7 @@
 # Mhatre Property Connect
 
+> **Full Project Context & Handoff:** See [PROJECT_HANDOFF.md](PROJECT_HANDOFF.md) for the complete architecture, database schema, privacy matrix, verified features, and roadmap.
+
 All-in-one website, installable mobile/desktop app (PWA), and private business management system for **Ajay Mhatre Real Estate Broker** (Amravati region, Maharashtra).
 
 ## Why This Stack?
