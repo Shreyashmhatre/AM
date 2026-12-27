@@ -1,0 +1,127 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Record Deal — Admin{% endblock %}
+{% block admin_content %}
+<div class="between mb-2">
+  <h1 style="margin:0;font-size:1.55rem;">{{ 'Edit Deal Record' if deal else 'Record New or Previous Deal' }}</h1>
+  <a href="{{ '/admin/deals/' ~ deal.id if deal else '/admin/deals' }}" class="btn btn-outline btn-sm">← Back</a>
+</div>
+
+<form method="post" action="/admin/deals/save" class="card" id="dealForm">
+  {% if deal %}<input type="hidden" name="deal_id" value="{{ deal.id }}" />{% endif %}
+  <div class="form-grid">
+    <div class="form-group full">
+      <label for="property_id">Link to Existing Listing (optional — leave blank for old/previous deals)</label>
+      <select id="property_id" name="property_id">
+        <option value="">— Independent / Previous Deal Record —</option>
+        {% for p in props %}
+          <option value="{{ p.id }}" {% if (deal and deal.property_id == p.id) or (selected_prop and selected_prop.id == p.id) %}selected{% endif %}>#{{ p.id }} · {{ p.title }} ({{ p.village or p.taluka }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group full">
+      <label for="deal_title">Deal Title *</label>
+      <input id="deal_title" type="text" name="deal_title" required value="{{ deal.deal_title if deal else (selected_prop.title if selected_prop else '') }}" placeholder="e.g. 6 Acre Cotton Farm – Dhakulgaon" />
+    </div>
+    <div class="form-group">
+      <label for="category">Category</label>
+      <select id="category" name="category">
+        {% for key, label in PROPERTY_CATEGORIES %}
+          <option value="{{ key }}" {% if (deal.category if deal else (selected_prop.category if selected_prop else 'farm_land')) == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="location">Location</label>
+      <input id="location" type="text" name="location" value="{{ deal.location if deal else ((selected_prop.village ~ ', ' ~ selected_prop.taluka) if selected_prop else '') }}" placeholder="Village, Taluka" />
+    </div>
+    <div class="form-group">
+      <label for="deal_date">Deal Date</label>
+      <input id="deal_date" type="date" name="deal_date" value="{{ deal.deal_date if deal else today_iso() }}" />
+    </div>
+    <div class="form-group">
+      <label for="status">Deal Stage</label>
+      <select id="status" name="status">
+        {% for key, label in DEAL_STATUSES %}
+          <option value="{{ key }}" {% if deal and deal.status == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group full">
+      <label for="deal_value">Final Deal Value (₹) *</label>
+      <input id="deal_value" type="number" step="0.01" name="deal_value" required value="{{ deal.deal_value if deal else (selected_prop.price if selected_prop and selected_prop.price else '') }}" placeholder="e.g. 2500000" />
+    </div>
+
+    <div class="form-group">
+      <label for="buyer_comm_pct">Buyer Commission (%)</label>
+      <input id="buyer_comm_pct" type="number" step="0.01" name="buyer_comm_pct" value="{{ deal.buyer_comm_pct if deal else '1.5' }}" />
+    </div>
+    <div class="form-group">
+      <label for="buyer_comm_flat">OR Buyer Flat Fee (₹) — overrides %</label>
+      <input id="buyer_comm_flat" type="number" step="0.01" name="buyer_comm_flat" value="{{ deal.buyer_comm_flat if deal and deal.buyer_comm_flat is not none else '' }}" placeholder="Leave blank to use %" />
+    </div>
+
+    <div class="form-group">
+      <label for="seller_comm_pct">Seller Commission (%)</label>
+      <input id="seller_comm_pct" type="number" step="0.01" name="seller_comm_pct" value="{{ deal.seller_comm_pct if deal else '1.5' }}" />
+    </div>
+    <div class="form-group">
+      <label for="seller_comm_flat">OR Seller Flat Fee (₹) — overrides %</label>
+      <input id="seller_comm_flat" type="number" step="0.01" name="seller_comm_flat" value="{{ deal.seller_comm_flat if deal and deal.seller_comm_flat is not none else '' }}" placeholder="Leave blank to use %" />
+    </div>
+
+    <div class="form-group full">
+      <div class="alert alert-info" id="commPreview" style="margin:0;">
+        Calculated Brokerage Preview: Buyer ₹0 + Seller ₹0 = <strong>Total ₹0</strong>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="buyer_name">Buyer Name (Private)</label>
+      <input id="buyer_name" type="text" name="buyer_name" value="{{ deal.buyer_name if deal else '' }}" />
+    </div>
+    <div class="form-group">
+      <label for="buyer_phone">Buyer Mobile No.</label>
+      <input id="buyer_phone" type="tel" name="buyer_phone" value="{{ deal.buyer_phone if deal else '' }}" />
+    </div>
+    <div class="form-group">
+      <label for="seller_name">Seller Name (Private)</label>
+      <input id="seller_name" type="text" name="seller_name" value="{{ deal.seller_name if deal else (selected_prop.owner_name_private if selected_prop else '') }}" />
+    </div>
+    <div class="form-group">
+      <label for="seller_phone">Seller Mobile No.</label>
+      <input id="seller_phone" type="tel" name="seller_phone" value="{{ deal.seller_phone if deal else (selected_prop.owner_phone_private if selected_prop else '') }}" />
+    </div>
+    <div class="form-group full">
+      <label style="font-weight:600;display:flex;align-items:center;gap:6px;">
+        <input type="checkbox" name="is_historical" value="1" {% if deal and deal.is_historical %}checked{% endif %} style="width:auto;" />
+        Mark as Old / Previous Historical Deal Record
+      </label>
+    </div>
+    <div class="form-group full">
+      <label for="notes">Deal Notes</label>
+      <textarea id="notes" name="notes" placeholder="Registry details, payment agreement, reminders...">{{ deal.notes if deal else '' }}</textarea>
+    </div>
+  </div>
+  <button type="submit" class="btn btn-gold btn-lg mt-2">💾 {{ 'Update Deal Record' if deal else 'Save Deal & Open Ledger' }}</button>
+</form>
+
+<script>
+function updatePreview() {
+  const dv = parseFloat(document.getElementById("deal_value").value) || 0;
+  const bp = parseFloat(document.getElementById("buyer_comm_pct").value) || 0;
+  const bf = document.getElementById("buyer_comm_flat").value.trim();
+  const sp = parseFloat(document.getElementById("seller_comm_pct").value) || 0;
+  const sf = document.getElementById("seller_comm_flat").value.trim();
+  const bDue = bf !== "" ? (parseFloat(bf) || 0) : Math.round(dv * bp) / 100;
+  const sDue = sf !== "" ? (parseFloat(sf) || 0) : Math.round(dv * sp) / 100;
+  const fmt = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+  document.getElementById("commPreview").innerHTML =
+    `Calculated Brokerage Preview: Buyer ${fmt(bDue)} + Seller ${fmt(sDue)} = <strong>Total ${fmt(bDue + sDue)}</strong>`;
+}
+["deal_value","buyer_comm_pct","buyer_comm_flat","seller_comm_pct","seller_comm_flat"].forEach(id => {
+  document.getElementById(id).addEventListener("input", updatePreview);
+});
+updatePreview();
+</script>
+{% endblock %}

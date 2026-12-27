@@ -1,0 +1,54 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Customer Enquiries — Admin{% endblock %}
+{% block admin_content %}
+<div class="between mb-2">
+  <h1 style="margin:0;font-size:1.55rem;">Customer Enquiries ({{ enquiries|length }})</h1>
+</div>
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Customer</th>
+        <th>Property &amp; Request</th>
+        <th>Update Status &amp; Note</th>
+        <th>Contact</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for e in enquiries %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ e.customer_name }}</div>
+            <div class="form-hint">{{ e.customer_phone }}</div>
+            <div class="form-hint">{{ e.created_at }}</div>
+          </td>
+          <td>
+            <div class="fw-bold">{{ e.property_title or 'General Enquiry' }}</div>
+            <div class="form-hint">{{ 'Site Visit' if e.enquiry_type == 'site_visit' else 'Enquiry' }}{% if e.preferred_date %} · Preferred: {{ e.preferred_date }}{% endif %}</div>
+            {% if e.message %}<div style="margin-top:4px;font-size:0.86rem;">{{ e.message }}</div>{% endif %}
+          </td>
+          <td>
+            <form method="post" action="/admin/enquiries/{{ e.id }}/update" style="display:flex;flex-direction:column;gap:6px;min-width:190px;">
+              <select name="status" style="padding:6px 8px;font-size:0.84rem;">
+                {% for st in ['new', 'contacted', 'visit_scheduled', 'closed'] %}
+                  <option value="{{ st }}" {% if e.status == st %}selected{% endif %}>{{ st.replace('_', ' ').title() }}</option>
+                {% endfor %}
+              </select>
+              <input type="text" name="admin_note" value="{{ e.admin_note or '' }}" placeholder="Internal note..." style="padding:6px 8px;font-size:0.84rem;" />
+              <button type="submit" class="btn btn-primary btn-sm">Save</button>
+            </form>
+          </td>
+          <td>
+            <div class="flex" style="flex-direction:column;align-items:stretch;gap:6px;">
+              <a href="tel:+91{{ e.customer_phone }}" class="btn btn-outline btn-sm">📞 Call</a>
+              <a href="{{ e.reply_wa }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">💬 WhatsApp</a>
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="4" class="text-muted">No enquiries received yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

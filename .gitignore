@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/.session_secret
+data/.initial_admin_pass
+backups/
+static/uploads/*
+!static/uploads/.gitkeep
+.env
+.env.*

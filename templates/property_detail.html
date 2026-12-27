@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}{{ prop.title }} — {{ BUSINESS_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <a href="/properties" class="btn btn-outline btn-sm mb-2">← Back to Properties</a>
+    <div class="hero-grid" style="align-items:start;">
+      <div>
+        <div class="gallery-main">
+          {% if prop.primary_image %}
+            <img src="/static/uploads/{{ prop.primary_image }}" alt="{{ prop.title }}" />
+          {% else %}
+            <div class="prop-thumb-placeholder" style="font-size:1.25rem;">
+              {{ '🌾 Agricultural Land / Farm' if prop.category == 'farm_land' else '🏡 ' + CATEGORY_LABELS.get(prop.category, 'Property') }}
+              <div style="font-size:0.85rem;color:var(--muted);margin-top:6px;">Photos available via WhatsApp</div>
+            </div>
+          {% endif %}
+        </div>
+        {% if prop.images|length > 1 %}
+          <div class="gallery-thumbs">
+            {% for img in prop.images %}
+              <img src="/static/uploads/{{ img.filename }}" alt="Property photo" />
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="card mt-2">
+          <div class="flex mb-1">
+            <span class="badge badge-gold">{{ CATEGORY_LABELS.get(prop.category, prop.category) }}</span>
+            <span class="badge">{{ 'For Rent' if prop.listing_type == 'rent' else 'For Sale' }}</span>
+            <span class="badge badge-{{ prop.status }}">{{ STATUS_LABELS.get(prop.status, prop.status) }}</span>
+          </div>
+          <h1 style="margin:6px 0 8px;font-size:1.65rem;">{{ prop.title }}</h1>
+          <div style="font-size:1.55rem;font-weight:800;color:var(--gold);margin-bottom:14px;">
+            {% if prop.show_price_public and prop.price %}
+              {{ format_inr(prop.price) }} <span style="font-size:0.95rem;color:var(--muted);font-weight:600;">({{ format_inr_short(prop.price) }})</span>
+            {% else %}
+              Price on Request
+            {% endif %}
+          </div>
+
+          <div class="grid-2" style="gap:10px;margin-bottom:14px;">
+            <div><strong>📍 Location:</strong> {{ [prop.village, prop.taluka, prop.district]|select|join(', ') }}</div>
+            <div><strong>📐 Area:</strong> {{ format_area(prop.area_value, prop.area_unit) }}</div>
+            {% if prop.landmark %}<div><strong>🧭 Landmark:</strong> {{ prop.landmark }}</div>{% endif %}
+            {% if prop.rooms %}<div><strong>🛏 Rooms:</strong> {{ prop.rooms }}</div>{% endif %}
+            {% if prop.land_type %}<div><strong>🌱 Land Type:</strong> {{ prop.land_type }}</div>{% endif %}
+            {% if prop.water_source %}<div><strong>💧 Water Source:</strong> {{ prop.water_source }}</div>{% endif %}
+            {% if prop.road_access %}<div><strong>🛣 Road Access:</strong> {{ prop.road_access }}</div>{% endif %}
+            {% if prop.electricity %}<div><strong>⚡ Electricity:</strong> {{ prop.electricity }}</div>{% endif %}
+          </div>
+
+          {% if prop.description %}
+            <h3 style="margin:14px 0 6px;">Details</h3>
+            <p style="margin:0;white-space:pre-line;color:var(--muted);">{{ prop.description }}</p>
+          {% endif %}
+          <p class="form-hint mt-2">🔒 For privacy and genuine transactions, owner contact details and documents are verified directly through Ajay Mhatre.</p>
+        </div>
+      </div>
+
+      <div>
+        <div class="card mb-2">
+          <h3 style="margin-top:0;">Contact Broker Directly</h3>
+          <p class="text-muted" style="margin-top:0;font-size:0.92rem;">{{ BROKER_BRAND }} · {{ TAGLINE }}</p>
+          <div class="flex" style="flex-direction:column;align-items:stretch;gap:9px;">
+            <a href="{{ enquiry_wa }}" target="_blank" rel="noopener" class="btn btn-wa btn-lg">💬 Enquire on WhatsApp</a>
+            <a href="tel:+91{{ PUBLIC_PHONE_PRIMARY }}" class="btn btn-primary">📞 Call {{ PUBLIC_PHONE_PRIMARY }}</a>
+            <a href="tel:+91{{ PUBLIC_PHONE_SECONDARY }}" class="btn btn-outline">📞 Call {{ PUBLIC_PHONE_SECONDARY }}</a>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">Send Enquiry / Request Site Visit</h3>
+          <p class="form-hint" style="margin-top:0;">This is a request — our broker will verify availability and call you back.</p>
+          <form method="post" action="/properties/{{ prop.id }}/enquire" class="form-grid" style="grid-template-columns:1fr;">
+            <div class="form-group">
+              <label for="customer_name">Your Name *</label>
+              <input id="customer_name" type="text" name="customer_name" required value="{{ user.name if user else '' }}" placeholder="Enter full name" />
+            </div>
+            <div class="form-group">
+              <label for="customer_phone">Mobile Number *</label>
+              <input id="customer_phone" type="tel" name="customer_phone" required value="{{ user.phone if user else '' }}" placeholder="10-digit mobile number" />
+            </div>
+            <div class="form-group">
+              <label for="enquiry_type">Request Type</label>
+              <select id="enquiry_type" name="enquiry_type">
+                <option value="site_visit">Request Site Visit</option>
+                <option value="enquiry">General Property Enquiry</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="preferred_date">Preferred Visit Date (optional)</label>
+              <input id="preferred_date" type="date" name="preferred_date" />
+            </div>
+            <div class="form-group">
+              <label for="message">Message (optional)</label>
+              <textarea id="message" name="message" placeholder="Any questions about water, road, price or documents..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-gold btn-lg btn-block">Submit Request</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

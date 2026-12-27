@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Properties — {{ BUSINESS_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Browse Properties</h2>
+        <p>Search agricultural farms, plots, flats, bungalows, shops and rentals in Amravati region.</p>
+      </div>
+      <span class="badge badge-gold">{{ props|length }} found</span>
+    </div>
+
+    <form method="get" action="/properties" class="filter-bar mb-2">
+      <div class="form-group">
+        <label for="q">Location or Keyword</label>
+        <input id="q" type="text" name="q" value="{{ q }}" placeholder="e.g. Dhamangaon, farm, Sai Nagar..." />
+      </div>
+      <div class="form-group">
+        <label for="category">Category</label>
+        <select id="category" name="category">
+          <option value="">All Categories</option>
+          {% for key, label in PROPERTY_CATEGORIES %}
+            <option value="{{ key }}" {% if category == key %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="status">Availability</label>
+        <select id="status" name="status">
+          <option value="active" {% if status == 'active' %}selected{% endif %}>Available &amp; Pending</option>
+          <option value="sold" {% if status == 'sold' %}selected{% endif %}>Sold / Closed</option>
+          <option value="all" {% if status == 'all' %}selected{% endif %}>All Listings</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="max_price">Max Budget (₹)</label>
+        <input id="max_price" type="number" name="max_price" value="{{ max_price }}" placeholder="e.g. 5000000" />
+      </div>
+      <div class="flex">
+        <button type="submit" class="btn btn-primary">Filter</button>
+        <a href="/properties" class="btn btn-outline">Reset</a>
+      </div>
+    </form>
+
+    {% if props %}
+      <div class="grid-3">
+        {% for p in props %}
+          <article class="prop-card">
+            <a href="/properties/{{ p.id }}" class="prop-thumb">
+              {% if p.primary_image %}
+                <img src="/static/uploads/{{ p.primary_image }}" alt="{{ p.title }}" />
+              {% else %}
+                <div class="prop-thumb-placeholder">
+                  {{ '🌾' if p.category == 'farm_land' else '🏡' }}<br />
+                  {{ CATEGORY_LABELS.get(p.category, 'Property') }}
+                </div>
+              {% endif %}
+              <div class="prop-badges">
+                <span class="badge badge-gold">{{ 'Rent' if p.listing_type == 'rent' else 'Sale' }}</span>
+                <span class="badge badge-{{ p.status }}">{{ STATUS_LABELS.get(p.status, p.status) }}</span>
+              </div>
+            </a>
+            <div class="prop-body">
+              <div class="prop-price">
+                {% if p.show_price_public and p.price %}
+                  {{ format_inr_short(p.price) }}{% if p.listing_type == 'rent' %}<span style="font-size:0.85rem;font-weight:500;color:var(--muted);"> / mo</span>{% endif %}
+                {% else %}
+                  Price on Request
+                {% endif %}
+              </div>
+              <h3 class="prop-title"><a href="/properties/{{ p.id }}">{{ p.title }}</a></h3>
+              <div class="prop-meta">
+                <span>📍 {{ p.village }}{% if p.village and p.taluka %}, {% endif %}{{ p.taluka or p.district }}</span>
+                <span>📐 {{ format_area(p.area_value, p.area_unit) }}</span>
+                {% if p.rooms %}<span>🛏 {{ p.rooms }}</span>{% endif %}
+                {% if p.water_source %}<span>💧 {{ p.water_source }}</span>{% endif %}
+              </div>
+              <div class="prop-actions">
+                <a href="/properties/{{ p.id }}" class="btn btn-primary btn-sm" style="flex:1;">View Details</a>
+                <a href="{{ wa_link(PUBLIC_PHONE_PRIMARY, 'Namaskar Ajay Mhatre Sir, I want details for: ' + p.title) }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">WhatsApp</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card">No properties matched your search. Try clearing the filters or call {{ PUBLIC_PHONE_PRIMARY }}.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

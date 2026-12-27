@@ -1,0 +1,15 @@
+services:
+  mhatre-property-connect:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - MHATRE_HTTPS_ONLY=0
+      # Set these in a .env file on your server before going live:
+      # - MHATRE_SECRET_KEY=replace-with-long-random-secret
+      # - MHATRE_ADMIN_PASSWORD=replace-with-strong-password
+    volumes:
+      - ./data:/app/data
+      - ./backups:/app/backups
+      - ./static/uploads:/app/static/uploads

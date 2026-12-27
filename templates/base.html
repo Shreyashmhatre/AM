@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1A1A1A" />
+  <meta name="description" content="{{ BROKER_BRAND }} — {{ REGION_LABEL }}. Flats, Bungalows, Shops, Plots, Rentals, Agricultural Land & Farms." />
+  <title>{% block title %}{{ BUSINESS_NAME }} | {{ BROKER_BRAND }}{% endblock %}</title>
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="icon" type="image/png" href="/static/branding/icon-192.png" />
+  <link rel="apple-touch-icon" href="/static/branding/icon-192.png" />
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body class="{% if user_is_admin and active_path.startswith('/admin') %}has-mobile-bar{% endif %}">
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/static/branding/am-monogram.png" alt="AM Logo" />
+        <div>
+          <div class="brand-title">{{ BUSINESS_NAME }}</div>
+          <div class="brand-sub">{{ REGION_LABEL }}</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="/properties" class="nav-link {% if active_path == '/properties' %}active{% endif %}">Properties</a>
+        <a href="/properties?category=farm_land" class="nav-link hide-sm">Land &amp; Farms</a>
+        <button id="installAppBtn" type="button" class="btn btn-outline btn-sm" style="display:none;">📲 Install App</button>
+        {% if user %}
+          {% if user_is_admin %}
+            <a href="/admin" class="btn btn-gold btn-sm">Admin Panel</a>
+          {% else %}
+            <a href="/my-enquiries" class="nav-link">My Enquiries</a>
+          {% endif %}
+          <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+        {% else %}
+          <a href="/login" class="btn btn-primary btn-sm">Login</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+
+  {% if flash %}
+    <div class="container mt-2">
+      <div class="alert alert-{{ flash_type }}">{{ flash }}</div>
+    </div>
+  {% endif %}
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div>
+        <div class="serif" style="font-size:1.2rem;font-weight:700;color:#fff;">{{ BUSINESS_NAME }}</div>
+        <div style="color:#d6cbb2;font-size:0.92rem;margin-top:4px;">{{ BROKER_BRAND }} · {{ REGION_LABEL }}</div>
+        <div style="color:#b8ad94;font-size:0.86rem;margin-top:4px;">{{ TAGLINE }} · Buy | Sell | Rent</div>
+      </div>
+      <div style="font-size:0.92rem;">
+        <div style="color:#d6cbb2;font-weight:700;margin-bottom:4px;">Contact Broker</div>
+        <div>📞 <a href="tel:+91{{ PUBLIC_PHONE_PRIMARY }}">{{ PUBLIC_PHONE_PRIMARY }}</a> · <a href="tel:+91{{ PUBLIC_PHONE_SECONDARY }}">{{ PUBLIC_PHONE_SECONDARY }}</a></div>
+        <div class="mt-1"><a href="{{ wa_link(PUBLIC_PHONE_PRIMARY, 'Namaskar Ajay Mhatre Sir, I am looking for a property in Amravati region.') }}" target="_blank" rel="noopener">💬 Chat on WhatsApp</a></div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/static/sw.js").catch(() => {}));
+    }
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installAppBtn");
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (installBtn) installBtn.style.display = "inline-flex";
+    });
+    if (installBtn) {
+      installBtn.addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        installBtn.style.display = "none";
+      });
+    }
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

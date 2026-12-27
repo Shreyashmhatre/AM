@@ -1,0 +1,22 @@
+{
+  "name": "Mhatre Property Connect",
+  "short_name": "AM Property",
+  "description": "Ajay Mhatre Real Estate Broker — Amravati Region. Properties, Agricultural Land & Farms, Deals & Brokerage.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F1E5",
+  "theme_color": "#1A1A1A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/static/branding/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/static/branding/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

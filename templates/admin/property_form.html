@@ -1,0 +1,147 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ 'Edit' if prop else 'Add' }} Property — Admin{% endblock %}
+{% block admin_content %}
+<div class="between mb-2">
+  <h1 style="margin:0;font-size:1.55rem;">{{ 'Edit Property' if prop else 'Add New Property / Farm' }}</h1>
+  <a href="/admin/properties" class="btn btn-outline btn-sm">← Back</a>
+</div>
+
+<form method="post" action="/admin/properties/save" enctype="multipart/form-data" class="card">
+  {% if prop %}<input type="hidden" name="property_id" value="{{ prop.id }}" />{% endif %}
+
+  <h3 style="margin-top:0;">1. Public Details (Shown to Customers)</h3>
+  <div class="form-grid">
+    <div class="form-group full">
+      <label for="title">Property Title *</label>
+      <input id="title" type="text" name="title" required value="{{ prop.title if prop else '' }}" placeholder="e.g. 5 Acre Irrigated Farm Land – Dhamangaon Road" />
+    </div>
+    <div class="form-group">
+      <label for="category">Category *</label>
+      <select id="category" name="category">
+        {% for key, label in PROPERTY_CATEGORIES %}
+          <option value="{{ key }}" {% if (prop.category if prop else 'farm_land') == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="listing_type">Sale or Rent</label>
+      <select id="listing_type" name="listing_type">
+        <option value="sale" {% if (prop.listing_type if prop else 'sale') == 'sale' %}selected{% endif %}>For Sale</option>
+        <option value="rent" {% if prop and prop.listing_type == 'rent' %}selected{% endif %}>For Rent</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="status">Listing Status</label>
+      <select id="status" name="status">
+        {% for key, label in LISTING_STATUSES %}
+          <option value="{{ key }}" {% if (prop.status if prop else 'available') == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="price">Asking Price (₹)</label>
+      <input id="price" type="number" step="0.01" name="price" value="{{ prop.price if prop and prop.price is not none else '' }}" placeholder="e.g. 4500000" />
+      <label style="font-weight:500;font-size:0.84rem;display:flex;align-items:center;gap:6px;margin-top:4px;">
+        <input type="checkbox" name="show_price_public" value="1" {% if not prop or prop.show_price_public %}checked{% endif %} style="width:auto;" />
+        Show price publicly to customers
+      </label>
+    </div>
+    <div class="form-group">
+      <label for="area_value">Area Size</label>
+      <input id="area_value" type="number" step="0.01" name="area_value" value="{{ prop.area_value if prop and prop.area_value is not none else '' }}" placeholder="e.g. 4.5" />
+    </div>
+    <div class="form-group">
+      <label for="area_unit">Area Unit</label>
+      <select id="area_unit" name="area_unit">
+        {% for key, label in AREA_UNITS %}
+          <option value="{{ key }}" {% if (prop.area_unit if prop else 'acre') == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="district">District</label>
+      <input id="district" type="text" name="district" value="{{ prop.district if prop else 'Amravati' }}" />
+    </div>
+    <div class="form-group">
+      <label for="taluka">Taluka</label>
+      <input id="taluka" type="text" name="taluka" value="{{ prop.taluka if prop else '' }}" placeholder="e.g. Dhamangaon Railway" />
+    </div>
+    <div class="form-group">
+      <label for="village">Village / Area</label>
+      <input id="village" type="text" name="village" value="{{ prop.village if prop else '' }}" placeholder="e.g. Dhakulgaon / Sai Nagar" />
+    </div>
+    <div class="form-group">
+      <label for="landmark">Landmark</label>
+      <input id="landmark" type="text" name="landmark" value="{{ prop.landmark if prop else '' }}" placeholder="e.g. Near highway / bus stop" />
+    </div>
+    <div class="form-group">
+      <label for="rooms">Rooms (for Flat / Bungalow)</label>
+      <input id="rooms" type="text" name="rooms" value="{{ prop.rooms if prop else '' }}" placeholder="e.g. 2 BHK / 3 BHK" />
+    </div>
+    <div class="form-group">
+      <label for="land_type">Land Type (for Farm / Plot)</label>
+      <input id="land_type" type="text" name="land_type" value="{{ prop.land_type if prop else '' }}" placeholder="e.g. Irrigated / Dryland / NA Plot" />
+    </div>
+    <div class="form-group">
+      <label for="water_source">Water Source</label>
+      <input id="water_source" type="text" name="water_source" value="{{ prop.water_source if prop else '' }}" placeholder="e.g. Well + Borewell / Canal" />
+    </div>
+    <div class="form-group">
+      <label for="road_access">Road Access</label>
+      <input id="road_access" type="text" name="road_access" value="{{ prop.road_access if prop else '' }}" placeholder="e.g. Highway / Tar / Kachha Road" />
+    </div>
+    <div class="form-group">
+      <label for="electricity">Electricity</label>
+      <input id="electricity" type="text" name="electricity" value="{{ prop.electricity if prop else '' }}" placeholder="e.g. Available (3-Phase)" />
+    </div>
+    <div class="form-group full">
+      <label for="description">Public Description</label>
+      <textarea id="description" name="description" placeholder="Write clear details buyers will see...">{{ prop.description if prop else '' }}</textarea>
+    </div>
+    <div class="form-group full">
+      <label for="images">Upload Photos (JPG, PNG, WEBP — max 5MB each)</label>
+      <input id="images" type="file" name="images" multiple accept=".jpg,.jpeg,.png,.webp" />
+      <label style="font-weight:500;font-size:0.86rem;display:flex;align-items:center;gap:6px;margin-top:6px;">
+        <input type="checkbox" name="is_featured" value="1" {% if prop and prop.is_featured %}checked{% endif %} style="width:auto;" />
+        Show as Featured Property on Homepage
+      </label>
+    </div>
+  </div>
+
+  <div class="private-box mt-3">
+    <span class="private-tag">🔒 Strictly Admin Only — Hidden from Customers</span>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="owner_name_private">Owner Name</label>
+        <input id="owner_name_private" type="text" name="owner_name_private" value="{{ prop.owner_name_private if prop else '' }}" />
+      </div>
+      <div class="form-group">
+        <label for="owner_phone_private">Owner Mobile No.</label>
+        <input id="owner_phone_private" type="tel" name="owner_phone_private" value="{{ prop.owner_phone_private if prop else '' }}" />
+      </div>
+      <div class="form-group">
+        <label for="survey_no_private">Survey / Gat / Plot No.</label>
+        <input id="survey_no_private" type="text" name="survey_no_private" value="{{ prop.survey_no_private if prop else '' }}" />
+      </div>
+      <div class="form-group">
+        <label for="min_price_private">Minimum Expected Price (₹)</label>
+        <input id="min_price_private" type="number" step="0.01" name="min_price_private" value="{{ prop.min_price_private if prop and prop.min_price_private is not none else '' }}" />
+      </div>
+      <div class="form-group full">
+        <label for="private_notes">Internal Broker Notes</label>
+        <textarea id="private_notes" name="private_notes" placeholder="Private discussion notes, documents status, sub-broker reference...">{{ prop.private_notes if prop else '' }}</textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="between mt-3">
+    <button type="submit" class="btn btn-gold btn-lg">💾 Save Property</button>
+  </div>
+</form>
+
+{% if prop %}
+  <form method="post" action="/admin/properties/{{ prop.id }}/delete" onsubmit="return confirm('Delete this property permanently?');" class="mt-2">
+    <button type="submit" class="btn btn-danger btn-sm">🗑 Delete Property</button>
+  </form>
+{% endif %}
+{% endblock %}

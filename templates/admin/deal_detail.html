@@ -1,0 +1,159 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}{{ deal.deal_title }} — Deal Ledger{% endblock %}
+{% block admin_content %}
+<div class="between mb-2">
+  <div>
+    <a href="/admin/deals" class="btn btn-outline btn-sm mb-1">← All Deals</a>
+    <h1 style="margin:4px 0 0;font-size:1.5rem;">{{ deal.deal_title }}</h1>
+    <div class="form-hint">{{ deal.deal_date }} · {{ deal.location or 'Amravati' }} · Deal Value: <strong>{{ format_inr(deal.deal_value) }}</strong> · <span class="badge badge-{{ deal.status }}">{{ DEAL_STATUS_LABELS.get(deal.status, deal.status) }}</span></div>
+  </div>
+  <a href="/admin/deals/{{ deal.id }}/edit" class="btn btn-outline btn-sm">✏️ Edit Deal</a>
+</div>
+
+<div class="grid-3 mb-2">
+  <div class="stat-card stat-gold">
+    <div class="stat-label">Buyer Brokerage</div>
+    <div class="stat-value">{{ format_inr(deal.buyer_due) }}</div>
+    <div class="stat-sub">
+      {{ deal.buyer_name or 'Buyer' }} · Paid {{ format_inr(deal.buyer_paid) }} ·
+      <strong class="{{ 'text-red' if deal.buyer_pending > 0 else 'text-green' }}">Pending {{ format_inr(deal.buyer_pending) }}</strong>
+    </div>
+    {% if buyer_wa %}<a href="{{ buyer_wa }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm mt-1">💬 Remind Buyer</a>{% endif %}
+  </div>
+  <div class="stat-card stat-gold">
+    <div class="stat-label">Seller Brokerage</div>
+    <div class="stat-value">{{ format_inr(deal.seller_due) }}</div>
+    <div class="stat-sub">
+      {{ deal.seller_name or 'Seller' }} · Paid {{ format_inr(deal.seller_paid) }} ·
+      <strong class="{{ 'text-red' if deal.seller_pending > 0 else 'text-green' }}">Pending {{ format_inr(deal.seller_pending) }}</strong>
+    </div>
+    {% if seller_wa %}<a href="{{ seller_wa }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm mt-1">💬 Remind Seller</a>{% endif %}
+  </div>
+  <div class="stat-card {{ 'stat-red' if deal.total_pending > 0 else 'stat-green' }}">
+    <div class="stat-label">Total Pending</div>
+    <div class="stat-value {{ 'text-red' if deal.total_pending > 0 else 'text-green' }}">{{ format_inr(deal.total_pending) }}</div>
+    <div class="stat-sub">Total Paid {{ format_inr(deal.total_paid) }} of {{ format_inr(deal.total_brokerage_due) }}</div>
+  </div>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h3 style="margin-top:0;">➕ Record Brokerage Payment</h3>
+    <form method="post" action="/admin/deals/{{ deal.id }}/payment" class="form-grid">
+      <div class="form-group">
+        <label>Paid By</label>
+        <select name="payer_type">
+          <option value="buyer">Buyer</option>
+          <option value="seller">Seller</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Amount (₹) *</label>
+        <input type="number" step="0.01" name="amount" required placeholder="e.g. 25000" />
+      </div>
+      <div class="form-group">
+        <label>Mode</label>
+        <select name="mode">
+          {% for k, lbl in PAYMENT_MODES %}
+            <option value="{{ k }}">{{ lbl }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" name="paid_at" value="{{ today_iso() }}" />
+      </div>
+      <div class="form-group full">
+        <label>Note (optional)</label>
+        <input type="text" name="note" placeholder="e.g. PhonePe ref / Cash received" />
+      </div>
+      <div class="form-group full">
+        <button type="submit" class="btn btn-primary">Save Payment</button>
+      </div>
+    </form>
+
+    <h4 class="mt-3 mb-1">Payment History</h4>
+    {% if payments %}
+      <table>
+        <thead><tr><th>Date</th><th>Party</th><th>Amount</th><th>Mode</th></tr></thead>
+        <tbody>
+          {% for p in payments %}
+            <tr>
+              <td class="form-hint">{{ p.paid_at }}</td>
+              <td>{{ p.payer_type.title() }}</td>
+              <td class="fw-bold text-green">{{ format_inr(p.amount) }}</td>
+              <td class="form-hint">{{ PAYMENT_MODE_LABELS.get(p.mode, p.mode) }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    {% else %}
+      <div class="form-hint">No payments recorded yet.</div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">👥 Sub-Broker Split for This Deal</h3>
+    {% if all_subs %}
+      <form method="post" action="/admin/deals/{{ deal.id }}/sub-broker" class="form-grid">
+        <div class="form-group full">
+          <label>Select Sub-Broker</label>
+          <select name="sub_broker_id" required>
+            {% for sb in all_subs %}
+              <option value="{{ sb.id }}">{{ sb.name }} ({{ sb.default_split_pct }}% default · {{ sb.area }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Split % (of total brokerage)</label>
+          <input type="number" step="0.01" name="split_pct" value="20" />
+        </div>
+        <div class="form-group">
+          <label>OR Flat ₹</label>
+          <input type="number" step="0.01" name="flat_amount" placeholder="Overrides %" />
+        </div>
+        <div class="form-group">
+          <label>Already Paid (₹)</label>
+          <input type="number" step="0.01" name="amount_paid" value="0" />
+        </div>
+        <div class="form-group">
+          <label>Note</label>
+          <input type="text" name="notes" placeholder="Optional" />
+        </div>
+        <div class="form-group full">
+          <button type="submit" class="btn btn-gold">Link Sub-Broker</button>
+        </div>
+      </form>
+    {% else %}
+      <p class="form-hint">Add a sub-broker first on the <a href="/admin/sub-brokers" class="text-gold fw-bold">Sub-Brokers page</a>.</p>
+    {% endif %}
+
+    <h4 class="mt-3 mb-1">Linked Sub-Brokers</h4>
+    {% if linked_subs %}
+      {% for ls in linked_subs %}
+        {% set pend = [0, ls.amount_due - ls.amount_paid]|max %}
+        <div class="card" style="padding:12px;margin-bottom:10px;background:var(--surface-soft);">
+          <div class="between">
+            <div>
+              <strong>{{ ls.sub_name }}</strong> <span class="form-hint">({{ ls.sub_phone }})</span>
+              <div class="form-hint">Split: {{ ('₹' ~ ls.flat_amount|int) if ls.flat_amount is not none else (ls.split_pct ~ '%') }} · Due {{ format_inr(ls.amount_due) }} · Paid {{ format_inr(ls.amount_paid) }}</div>
+            </div>
+            <div class="fw-bold {{ 'text-red' if pend > 0 else 'text-green' }}">
+              {{ ('Pending ' ~ format_inr(pend)) if pend > 0 else 'Paid ✅' }}
+            </div>
+          </div>
+          {% if pend > 0 %}
+            <form method="post" action="/admin/deal-sub/{{ ls.id }}/pay" class="flex mt-1">
+              <input type="hidden" name="deal_id" value="{{ deal.id }}" />
+              <input type="number" step="0.01" name="add_amount" value="{{ pend|round(0)|int }}" style="max-width:140px;padding:6px 8px;" />
+              <button type="submit" class="btn btn-primary btn-sm">Record Payout</button>
+            </form>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <div class="form-hint">No sub-brokers linked to this deal.</div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

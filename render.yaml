@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: mhatre-property-connect
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: MHATRE_HTTPS_ONLY
+        value: "1"
+      - key: MHATRE_SECRET_KEY
+        generateValue: true
+      - key: MHATRE_ADMIN_PASSWORD
+        sync: false
+    disk:
+      name: mhatre-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1

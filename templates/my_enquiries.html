@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}My Enquiries — {{ BUSINESS_NAME }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>My Enquiries &amp; Visit Requests</h2>
+        <p>Track the status of your requests submitted to Ajay Mhatre.</p>
+      </div>
+      <a href="/properties" class="btn btn-primary btn-sm">Browse Properties</a>
+    </div>
+    {% if enquiries %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Type</th>
+              <th>Preferred Date</th>
+              <th>Status</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in enquiries %}
+              <tr>
+                <td>
+                  {% if e.property_id %}
+                    <a href="/properties/{{ e.property_id }}" class="fw-bold">{{ e.property_title or 'Property' }}</a>
+                    <div class="form-hint">{{ e.village or e.taluka or 'Amravati' }}</div>
+                  {% else %}
+                    General Enquiry
+                  {% endif %}
+                </td>
+                <td>{{ 'Site Visit' if e.enquiry_type == 'site_visit' else 'Enquiry' }}</td>
+                <td>{{ e.preferred_date or '—' }}</td>
+                <td><span class="badge badge-{{ 'available' if e.status == 'visit_scheduled' else 'pending' if e.status in ('new', 'contacted') else 'closed' }}">{{ e.status.replace('_', ' ').title() }}</span></td>
+                <td class="form-hint">{{ e.created_at }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="card">You haven't sent any enquiries yet. <a href="/properties" class="text-gold fw-bold">Browse available properties →</a></div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

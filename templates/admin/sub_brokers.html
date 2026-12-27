@@ -1,0 +1,67 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Sub-Brokers — Admin{% endblock %}
+{% block admin_content %}
+<h1 style="margin:0 0 6px;font-size:1.55rem;">Sub-Brokers &amp; Associates</h1>
+<p class="form-hint" style="margin-top:0;">Track every associate broker working with Ajay Mhatre, their default split %, total earned, and pending payouts.</p>
+
+<div class="card mb-2">
+  <h3 style="margin-top:0;">➕ Add Sub-Broker</h3>
+  <form method="post" action="/admin/sub-brokers/add" class="form-grid">
+    <div class="form-group">
+      <label>Full Name *</label>
+      <input type="text" name="name" required placeholder="e.g. Ramesh Patil" />
+    </div>
+    <div class="form-group">
+      <label>Mobile Number *</label>
+      <input type="tel" name="phone" required placeholder="10-digit mobile" />
+    </div>
+    <div class="form-group">
+      <label>Area / Village</label>
+      <input type="text" name="area" placeholder="e.g. Dhamangaon Railway" />
+    </div>
+    <div class="form-group">
+      <label>Default Split %</label>
+      <input type="number" step="0.01" name="default_split_pct" value="20" />
+    </div>
+    <div class="form-group full">
+      <button type="submit" class="btn btn-gold">Add Sub-Broker</button>
+    </div>
+  </form>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Name &amp; Phone</th>
+        <th>Area</th>
+        <th>Default %</th>
+        <th>Deals</th>
+        <th>Total Due</th>
+        <th>Paid</th>
+        <th>Pending Payout</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in subs %}
+        <tr>
+          <td>
+            <div class="fw-bold">{{ s.name }}</div>
+            <div class="form-hint">{{ s.phone }}</div>
+          </td>
+          <td>{{ s.area or '—' }}</td>
+          <td>{{ s.default_split_pct }}%</td>
+          <td>{{ s.deal_count }}</td>
+          <td>{{ format_inr(s.total_due) }}</td>
+          <td class="text-green fw-bold">{{ format_inr(s.total_paid) }}</td>
+          <td class="{{ 'text-red fw-bold' if s.total_pending > 0 else 'text-green fw-bold' }}">
+            {{ format_inr(s.total_pending) if s.total_pending > 0 else 'Settled' }}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="7" class="text-muted">No sub-brokers added yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,118 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}Admin Dashboard — {{ BUSINESS_NAME }}{% endblock %}
+{% block admin_content %}
+<div class="between mb-2">
+  <div>
+    <h1 style="margin:0;font-size:1.6rem;">Namaskar, {{ user.name }}</h1>
+    <div class="form-hint">Private Admin Panel — visible only to Shreyash &amp; Ajay Mhatre.</div>
+  </div>
+  <div class="flex">
+    <a href="/admin/properties/new" class="btn btn-gold">+ Add Property</a>
+    <a href="/admin/deals/new" class="btn btn-primary">+ Record Deal</a>
+  </div>
+</div>
+
+<div class="grid-4 mb-2">
+  <div class="stat-card stat-dark">
+    <div class="stat-label">Active Listings</div>
+    <div class="stat-value">{{ prop_stats.available }}</div>
+    <div class="stat-sub">{{ prop_stats.pending }} negotiation · {{ prop_stats.sold }} sold</div>
+  </div>
+  <div class="stat-card stat-gold">
+    <div class="stat-label">Farms &amp; Land</div>
+    <div class="stat-value">{{ prop_stats.farms_available }}</div>
+    <div class="stat-sub">{{ prop_stats.farms }} total farm listings</div>
+  </div>
+  <div class="stat-card stat-green">
+    <div class="stat-label">Brokerage Earned</div>
+    <div class="stat-value">{{ format_inr_short(deal_totals.brokerage_paid) }}</div>
+    <div class="stat-sub">of {{ format_inr_short(deal_totals.brokerage_due) }} due</div>
+  </div>
+  <div class="stat-card stat-red">
+    <div class="stat-label">Pending Brokerage</div>
+    <div class="stat-value text-red">{{ format_inr_short(deal_totals.brokerage_pending) }}</div>
+    <div class="stat-sub">Sub-broker due: {{ format_inr_short(deal_totals.sub_pending) }}</div>
+  </div>
+</div>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <div class="between mb-1">
+      <h3 style="margin:0;">⏳ Pending Brokerage &amp; Payouts</h3>
+      <a href="/admin/deals?filter=pending" class="btn btn-outline btn-sm">View All</a>
+    </div>
+    {% if pending_deals %}
+      <div class="table-wrap" style="border:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Deal</th>
+              <th>Pending</th>
+              <th>Sub-Broker</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for d in pending_deals %}
+              <tr>
+                <td>
+                  <a href="/admin/deals/{{ d.id }}" class="fw-bold">{{ d.deal_title }}</a>
+                  <div class="form-hint">{{ d.deal_date }} · {{ DEAL_STATUS_LABELS.get(d.status, d.status) }}</div>
+                </td>
+                <td class="fw-bold text-red">{{ format_inr(d.total_pending) }}</td>
+                <td>{{ format_inr(d.sub_pending) if d.sub_pending > 0 else '—' }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-green fw-bold">All brokerage balances are settled! 🎉</p>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="between mb-1">
+      <h3 style="margin:0;">📩 Latest Enquiries ({{ prop_stats.new_enquiries }} new)</h3>
+      <a href="/admin/enquiries" class="btn btn-outline btn-sm">Manage</a>
+    </div>
+    {% if recent_enquiries %}
+      <div class="table-wrap" style="border:none;">
+        <table>
+          <thead>
+            <tr>
+              <th>Customer</th>
+              <th>Property</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for e in recent_enquiries %}
+              <tr>
+                <td>
+                  <div class="fw-bold">{{ e.customer_name }}</div>
+                  <div class="form-hint">{{ e.customer_phone }}</div>
+                </td>
+                <td>{{ e.property_title or 'General' }}</td>
+                <td><span class="badge badge-{{ 'pending' if e.status == 'new' else 'available' if e.status == 'visit_scheduled' else 'closed' }}">{{ e.status.replace('_', ' ').title() }}</span></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p class="text-muted">No enquiries yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card mt-2">
+  <h3 style="margin-top:0;">Quick Actions for Papa</h3>
+  <div class="flex">
+    <a href="/admin/properties/new" class="btn btn-gold">➕ Add New Farm / Property</a>
+    <a href="/admin/deals/new" class="btn btn-primary">📝 Add Old or New Deal Record</a>
+    <a href="/admin/sub-brokers" class="btn btn-outline">👥 Sub-Broker Splits</a>
+    <a href="/admin/messages" class="btn btn-wa">💬 Share Property on WhatsApp</a>
+    <a href="/admin/backup/download-db" class="btn btn-outline">💾 Backup Data to Laptop / Drive</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "admin/base_admin.html" %}
+{% block title %}WhatsApp Messaging &amp; Share Log — Admin{% endblock %}
+{% block admin_content %}
+<h1 style="margin:0 0 6px;font-size:1.55rem;">WhatsApp Messaging &amp; Property Sharing</h1>
+<p class="form-hint" style="margin-top:0;">Pick a property or type a custom message — it saves to your log and opens WhatsApp ready to send (zero API charges).</p>
+
+<div class="grid-2" style="align-items:start;">
+  <div class="card">
+    <h3 style="margin-top:0;">Send &amp; Log Message</h3>
+    <form method="post" action="/admin/messages/send" target="_blank" class="form-grid" style="grid-template-columns:1fr;">
+      <div class="form-group">
+        <label>Customer / Party Name *</label>
+        <input type="text" name="recipient_name" required placeholder="e.g. Rajesh Deshmukh" />
+      </div>
+      <div class="form-group">
+        <label>Mobile Number *</label>
+        <input type="tel" name="recipient_phone" required placeholder="10-digit WhatsApp number" />
+      </div>
+      <div class="form-group">
+        <label>Quick Property Template (optional)</label>
+        <select id="propTemplate" onchange="applyPropTemplate()">
+          <option value="">— Write custom message —</option>
+          {% for p in props %}
+            <option value="{{ p.share_text|e }}">{{ p.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <input type="hidden" name="template_type" id="templateType" value="general" />
+      <div class="form-group">
+        <label>Message *</label>
+        <textarea id="msgBox" name="message_text" rows="6" required placeholder="Namaskar! Here are the property details from Ajay Mhatre Real Estate Broker..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-wa btn-lg">💬 Log &amp; Open WhatsApp</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <h3 style="margin-top:0;">Recent Message Log</h3>
+    {% if logs %}
+      {% for lg in logs %}
+        <div style="border-bottom:1px solid #ede7d8;padding:10px 0;">
+          <div class="between">
+            <strong>{{ lg.recipient_name }}</strong>
+            <span class="form-hint">{{ lg.created_at }}</span>
+          </div>
+          <div class="form-hint">{{ lg.recipient_phone }} · Sent by {{ lg.sent_by }}</div>
+          <div style="font-size:0.86rem;margin-top:4px;white-space:pre-line;">{{ lg.message_text }}</div>
+        </div>
+      {% endfor %}
+    {% else %}
+      <p class="form-hint">No messages logged yet.</p>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function applyPropTemplate() {
+  const sel = document.getElementById("propTemplate");
+  if (sel.value) {
+    document.getElementById("msgBox").value = sel.value;
+    document.getElementById("templateType").value = "property_share";
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <span class="eyebrow">📍 {{ REGION_LABEL }} · {{ TAGLINE }}</span>
+      <h1>Buy, Sell &amp; Rent with Trust — Farms, Land, Plots &amp; Homes</h1>
+      <p>
+        <strong>{{ BROKER_BRAND }}</strong> brings verified agricultural land, farms, plots, flats, bungalows, shops, and rentals across Amravati, Dhamangaon Railway &amp; nearby villages directly to your phone.
+      </p>
+      <div class="hero-actions">
+        <a href="/properties?category=farm_land" class="btn btn-gold btn-lg">🌾 Explore Farms &amp; Land ({{ farm_count }})</a>
+        <a href="/properties" class="btn btn-primary btn-lg">Browse All Properties</a>
+        <a href="{{ wa_link(PUBLIC_PHONE_PRIMARY, 'Namaskar Ajay Mhatre Sir, I want to enquire about available properties.') }}" target="_blank" rel="noopener" class="btn btn-wa btn-lg">💬 WhatsApp Broker</a>
+      </div>
+      <div class="flex mt-2" style="gap:16px;color:var(--muted);font-size:0.9rem;font-weight:600;">
+        <span>✅ {{ available_count }} Active Listings</span>
+        <span>🤝 {{ sold_count }} Sold / Closed Showcase</span>
+        <span>📞 {{ PUBLIC_PHONE_PRIMARY }}</span>
+      </div>
+    </div>
+    <div class="hero-card">
+      <img src="/static/branding/am-card.png" alt="Ajay Mhatre Real Estate Broker AM Card" />
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Browse by Property Type</h2>
+        <p>Strong focus on Agricultural Land &amp; Farms along with residential and commercial deals.</p>
+      </div>
+    </div>
+    <div class="cat-grid">
+      {% set icons = {'farm_land': '🌾', 'plot': '📐', 'flat': '🏢', 'bungalow': '🏡', 'shop': '🏪', 'rental': '🔑'} %}
+      {% for key, label in PROPERTY_CATEGORIES %}
+        <a class="cat-card" href="/properties?category={{ key }}">
+          <span class="cat-icon">{{ icons.get(key, '🏠') }}</span>
+          <span>{{ label.split('/')[0].strip() }}</span>
+          <small>{{ cat_counts.get(key, 0) }} listed</small>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" style="padding-top:8px;">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <h2>Featured &amp; Available Properties</h2>
+        <p>Verified public listings — contact details of property owners remain private for safety.</p>
+      </div>
+      <a href="/properties" class="btn btn-outline btn-sm">View All →</a>
+    </div>
+
+    {% if featured %}
+      <div class="grid-3">
+        {% for p in featured %}
+          <article class="prop-card">
+            <a href="/properties/{{ p.id }}" class="prop-thumb">
+              {% if p.primary_image %}
+                <img src="/static/uploads/{{ p.primary_image }}" alt="{{ p.title }}" />
+              {% else %}
+                <div class="prop-thumb-placeholder">
+                  {{ '🌾' if p.category == 'farm_land' else '🏡' }}<br />
+                  {{ CATEGORY_LABELS.get(p.category, 'Property') }}
+                </div>
+              {% endif %}
+              <div class="prop-badges">
+                <span class="badge badge-gold">{{ CATEGORY_LABELS.get(p.category, p.category).split('/')[0].strip() }}</span>
+                <span class="badge badge-{{ p.status }}">{{ STATUS_LABELS.get(p.status, p.status) }}</span>
+              </div>
+            </a>
+            <div class="prop-body">
+              <div class="prop-price">
+                {% if p.show_price_public and p.price %}
+                  {{ format_inr_short(p.price) }}{% if p.listing_type == 'rent' %}<span style="font-size:0.85rem;font-weight:500;color:var(--muted);"> / mo</span>{% endif %}
+                {% else %}
+                  Price on Request
+                {% endif %}
+              </div>
+              <h3 class="prop-title"><a href="/properties/{{ p.id }}">{{ p.title }}</a></h3>
+              <div class="prop-meta">
+                <span>📍 {{ p.village or p.taluka or p.district }}</span>
+                <span>📐 {{ format_area(p.area_value, p.area_unit) }}</span>
+                {% if p.water_source %}<span>💧 {{ p.water_source }}</span>{% endif %}
+              </div>
+              <div class="prop-actions">
+                <a href="/properties/{{ p.id }}" class="btn btn-primary btn-sm" style="flex:1;">View Details</a>
+                <a href="{{ wa_link(PUBLIC_PHONE_PRIMARY, 'Namaskar Ajay Mhatre Sir, I am interested in: ' + p.title) }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">WhatsApp</a>
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="card">No active properties listed yet. Please call {{ PUBLIC_PHONE_PRIMARY }}.</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
