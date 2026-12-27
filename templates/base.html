@@ -22,18 +22,19 @@
         </div>
       </a>
       <nav class="nav-links">
-        <a href="/properties" class="nav-link {% if active_path == '/properties' %}active{% endif %}">Properties</a>
-        <a href="/properties?category=farm_land" class="nav-link hide-sm">Land &amp; Farms</a>
-        <button id="installAppBtn" type="button" class="btn btn-outline btn-sm" style="display:none;">📲 Install App</button>
+        <a href="/properties" class="nav-link {% if active_path == '/properties' %}active{% endif %}">{{ t.nav_properties }}</a>
+        <a href="/properties?category=farm_land" class="nav-link hide-sm">{{ t.nav_farms }}</a>
+        <a href="/set-lang/{{ 'en' if lang == 'mr' else 'mr' }}?next={{ active_path }}" class="btn btn-outline btn-sm" title="Switch Language">{{ 'EN' if lang == 'mr' else 'मराठी' }}</a>
+        <button id="installAppBtn" type="button" class="btn btn-outline btn-sm" style="display:none;">📲 {{ t.install_app }}</button>
         {% if user %}
           {% if user_is_admin %}
-            <a href="/admin" class="btn btn-gold btn-sm">Admin Panel</a>
+            <a href="/admin" class="btn btn-gold btn-sm">{{ t.nav_admin }}</a>
           {% else %}
-            <a href="/my-enquiries" class="nav-link">My Enquiries</a>
+            <a href="/my-enquiries" class="nav-link">{{ t.nav_enquiries }}</a>
           {% endif %}
-          <a href="/logout" class="btn btn-outline btn-sm">Logout</a>
+          <a href="/logout" class="btn btn-outline btn-sm">{{ t.nav_logout }}</a>
         {% else %}
-          <a href="/login" class="btn btn-primary btn-sm">Login</a>
+          <a href="/login" class="btn btn-primary btn-sm">{{ t.nav_login }}</a>
         {% endif %}
       </nav>
     </div>

@@ -4,14 +4,14 @@
   <div class="container hero-grid">
     <div>
       <span class="eyebrow">📍 {{ REGION_LABEL }} · {{ TAGLINE }}</span>
-      <h1>Buy, Sell &amp; Rent with Trust — Farms, Land, Plots &amp; Homes</h1>
+      <h1>{{ t.hero_title }}</h1>
       <p>
-        <strong>{{ BROKER_BRAND }}</strong> brings verified agricultural land, farms, plots, flats, bungalows, shops, and rentals across Amravati, Dhamangaon Railway &amp; nearby villages directly to your phone.
+        <strong>{{ BROKER_BRAND }}</strong> {{ t.hero_sub }}
       </p>
       <div class="hero-actions">
-        <a href="/properties?category=farm_land" class="btn btn-gold btn-lg">🌾 Explore Farms &amp; Land ({{ farm_count }})</a>
-        <a href="/properties" class="btn btn-primary btn-lg">Browse All Properties</a>
-        <a href="{{ wa_link(PUBLIC_PHONE_PRIMARY, 'Namaskar Ajay Mhatre Sir, I want to enquire about available properties.') }}" target="_blank" rel="noopener" class="btn btn-wa btn-lg">💬 WhatsApp Broker</a>
+        <a href="/properties?category=farm_land" class="btn btn-gold btn-lg">🌾 {{ t.cta_farms }} ({{ farm_count }})</a>
+        <a href="/properties" class="btn btn-primary btn-lg">{{ t.cta_all }}</a>
+        <a href="{{ wa_link(PUBLIC_PHONE_PRIMARY, 'Namaskar Ajay Mhatre Sir, I want to enquire about available properties.') }}" target="_blank" rel="noopener" class="btn btn-wa btn-lg">💬 {{ t.cta_wa }}</a>
       </div>
       <div class="flex mt-2" style="gap:16px;color:var(--muted);font-size:0.9rem;font-weight:600;">
         <span>✅ {{ available_count }} Active Listings</span>
@@ -29,7 +29,7 @@
   <div class="container">
     <div class="section-head">
       <div>
-        <h2>Browse by Property Type</h2>
+        <h2>{{ t.sec_types }}</h2>
         <p>Strong focus on Agricultural Land &amp; Farms along with residential and commercial deals.</p>
       </div>
     </div>
@@ -50,10 +50,10 @@
   <div class="container">
     <div class="section-head">
       <div>
-        <h2>Featured &amp; Available Properties</h2>
+        <h2>{{ t.sec_featured }}</h2>
         <p>Verified public listings — contact details of property owners remain private for safety.</p>
       </div>
-      <a href="/properties" class="btn btn-outline btn-sm">View All →</a>
+      <a href="/properties" class="btn btn-outline btn-sm">{{ t.view_all }}</a>
     </div>
 
     {% if featured %}
@@ -89,7 +89,7 @@
                 {% if p.water_source %}<span>💧 {{ p.water_source }}</span>{% endif %}
               </div>
               <div class="prop-actions">
-                <a href="/properties/{{ p.id }}" class="btn btn-primary btn-sm" style="flex:1;">View Details</a>
+                <a href="/properties/{{ p.id }}" class="btn btn-primary btn-sm" style="flex:1;">{{ t.view_details }}</a>
                 <a href="{{ wa_link(PUBLIC_PHONE_PRIMARY, 'Namaskar Ajay Mhatre Sir, I am interested in: ' + p.title) }}" target="_blank" rel="noopener" class="btn btn-wa btn-sm">WhatsApp</a>
               </div>
             </div>

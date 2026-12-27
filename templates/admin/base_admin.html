@@ -3,16 +3,16 @@
 <div class="container admin-shell">
   <aside class="admin-nav">
     <div class="nav-section">Admin Panel · {{ user.name.split()[0] }}</div>
-    <a href="/admin" class="{% if active_path == '/admin' %}active{% endif %}">📊 Dashboard</a>
-    <a href="/admin/properties" class="{% if active_path.startswith('/admin/properties') %}active{% endif %}">🏡 Properties</a>
-    <a href="/admin/enquiries" class="{% if active_path.startswith('/admin/enquiries') %}active{% endif %}">📩 Enquiries</a>
+    <a href="/admin" class="{% if active_path == '/admin' %}active{% endif %}">📊 {{ t.adm_dashboard }}</a>
+    <a href="/admin/properties" class="{% if active_path.startswith('/admin/properties') %}active{% endif %}">🏡 {{ t.adm_properties }}</a>
+    <a href="/admin/enquiries" class="{% if active_path.startswith('/admin/enquiries') %}active{% endif %}">📩 {{ t.adm_enquiries }}</a>
     <div class="nav-section">Brokerage &amp; Deals</div>
-    <a href="/admin/deals" class="{% if active_path.startswith('/admin/deals') and request.query_params.get('filter') != 'pending' %}active{% endif %}">🤝 Deal Records</a>
-    <a href="/admin/deals?filter=pending" class="{% if request.query_params.get('filter') == 'pending' %}active{% endif %}">⏳ Pending Brokerage</a>
-    <a href="/admin/sub-brokers" class="{% if active_path.startswith('/admin/sub-brokers') %}active{% endif %}">👥 Sub-Brokers</a>
+    <a href="/admin/deals" class="{% if active_path.startswith('/admin/deals') and request.query_params.get('filter') != 'pending' %}active{% endif %}">🤝 {{ t.adm_deals }}</a>
+    <a href="/admin/deals?filter=pending" class="{% if request.query_params.get('filter') == 'pending' %}active{% endif %}">⏳ {{ t.adm_pending }}</a>
+    <a href="/admin/sub-brokers" class="{% if active_path.startswith('/admin/sub-brokers') %}active{% endif %}">👥 {{ t.adm_subs }}</a>
     <div class="nav-section">Tools</div>
-    <a href="/admin/messages" class="{% if active_path.startswith('/admin/messages') %}active{% endif %}">💬 WhatsApp Msg</a>
-    <a href="/admin/backup" class="{% if active_path.startswith('/admin/backup') %}active{% endif %}">💾 Backup &amp; Security</a>
+    <a href="/admin/messages" class="{% if active_path.startswith('/admin/messages') %}active{% endif %}">💬 {{ t.adm_messages }}</a>
+    <a href="/admin/backup" class="{% if active_path.startswith('/admin/backup') %}active{% endif %}">💾 {{ t.adm_backup }}</a>
   </aside>
 
   <div>

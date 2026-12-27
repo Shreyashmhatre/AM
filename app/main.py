@@ -3,6 +3,7 @@ from __future__ import annotations
 import csv
 import io
 import os
+import sqlite3
 import uuid
 from contextlib import asynccontextmanager
 from datetime import date
@@ -113,12 +114,76 @@ templates.env.globals.update(
 )
 
 
+def _lang(request: Request) -> str:
+    val = request.cookies.get("mhatre_lang", "en")
+    return "mr" if val == "mr" else "en"
+
+
+LABELS = {
+    "en": {
+        "nav_properties": "Properties",
+        "nav_farms": "Land & Farms",
+        "nav_admin": "Admin Panel",
+        "nav_enquiries": "My Enquiries",
+        "nav_login": "Login",
+        "nav_logout": "Logout",
+        "install_app": "Install App",
+        "hero_title": "Buy, Sell & Rent with Trust — Farms, Land, Plots & Homes",
+        "hero_sub": "brings verified agricultural land, farms, plots, flats, bungalows, shops, and rentals across Amravati, Dhamangaon Railway & nearby villages directly to your phone.",
+        "cta_farms": "Explore Farms & Land",
+        "cta_all": "Browse All Properties",
+        "cta_wa": "WhatsApp Broker",
+        "sec_types": "Browse by Property Type",
+        "sec_featured": "Featured & Available Properties",
+        "view_all": "View All →",
+        "view_details": "View Details",
+        "adm_dashboard": "Dashboard",
+        "adm_properties": "Properties",
+        "adm_enquiries": "Enquiries",
+        "adm_deals": "Deal Records",
+        "adm_pending": "Pending Brokerage",
+        "adm_subs": "Sub-Brokers",
+        "adm_messages": "WhatsApp Msg",
+        "adm_backup": "Backup & Security",
+    },
+    "mr": {
+        "nav_properties": "मालमत्ता",
+        "nav_farms": "शेतजमीन",
+        "nav_admin": "अ‍ॅडमिन पॅनल",
+        "nav_enquiries": "माझी चौकशी",
+        "nav_login": "लॉगिन",
+        "nav_logout": "बाहेर पडा",
+        "install_app": "अ‍ॅप इन्स्टॉल करा",
+        "hero_title": "विश्वासाने खरेदी, विक्री व भाडे — शेतजमीन, प्लॉट आणि घरे",
+        "hero_sub": "अमरावती, धामणगाव रेल्वे आणि आजूबाजूच्या गावांमधील खात्रीशीर शेतजमीन, प्लॉट्स, फ्लॅट्स, बंगले, दुकाने आणि भाड्याच्या जागा आता थेट तुमच्या मोबाईलवर.",
+        "cta_farms": "शेतजमीन पहा",
+        "cta_all": "सर्व मालमत्ता पहा",
+        "cta_wa": "व्हॉट्सअ‍ॅप संपर्क",
+        "sec_types": "मालमत्तेचा प्रकार निवडा",
+        "sec_featured": "निवडक व उपलब्ध मालमत्ता",
+        "view_all": "सर्व पहा →",
+        "view_details": "माहिती पहा",
+        "adm_dashboard": "डॅशबोर्ड",
+        "adm_properties": "मालमत्ता",
+        "adm_enquiries": "चौकशी",
+        "adm_deals": "व्यवहार नोंदी",
+        "adm_pending": "बाकी दलाली",
+        "adm_subs": "सह-ब्रोकर",
+        "adm_messages": "व्हॉट्सअ‍ॅप मेसेज",
+        "adm_backup": "बॅकअप व सुरक्षा",
+    },
+}
+
+
 def _ctx(request: Request, **extra: Any) -> dict[str, Any]:
     user = read_session(request)
+    lang = _lang(request)
     base = {
         "request": request,
         "user": user,
         "user_is_admin": is_admin(user),
+        "lang": lang,
+        "t": LABELS[lang],
         "flash": request.query_params.get("msg", ""),
         "flash_type": request.query_params.get("type", "success"),
         "active_path": request.url.path,
@@ -433,6 +498,14 @@ def submit_enquiry(
         url=f"/properties/{property_id}?msg=Thank+you!+Your+request+has+been+sent+to+Ajay+Mhatre.&type=success",
         status_code=303,
     )
+
+
+@app.get("/set-lang/{lang}")
+def set_language(request: Request, lang: str, next: str = "/"):
+    chosen = "mr" if lang == "mr" else "en"
+    resp = RedirectResponse(url=_safe_next(next), status_code=303)
+    resp.set_cookie("mhatre_lang", chosen, max_age=60 * 60 * 24 * 365, samesite="lax")
+    return resp
 
 
 @app.get("/health")
@@ -1239,6 +1312,53 @@ def admin_export_deals_csv(request: Request):
         media_type="text/csv",
         headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
+
+
+@app.post("/admin/backup/restore-db")
+def admin_backup_restore_db(request: Request, db_file: UploadFile = File(...)):
+    _require_admin(request)
+    if not db_file.filename or not db_file.filename.endswith(".db"):
+        return RedirectResponse(url="/admin/backup?msg=Please+upload+a+valid+.db+backup+file&type=error", status_code=303)
+    raw = db_file.file.read()
+    if len(raw) < 100 or not raw.startswith(b"SQLite format 3\x00"):
+        return RedirectResponse(url="/admin/backup?msg=Invalid+SQLite+database+file&type=error", status_code=303)
+    # Validate required tables before replacing the live DB
+    ensure_dirs()
+    tmp_path = BACKUP_DIR / f"_restore_check_{uuid.uuid4().hex[:8]}.db"
+    tmp_path.write_bytes(raw)
+    try:
+        chk = sqlite3.connect(str(tmp_path))
+        tables = {r[0] for r in chk.execute("SELECT name FROM sqlite_master WHERE type='table'").fetchall()}
+        chk.close()
+        required = {"users", "properties", "deals", "sub_brokers"}
+        if not required.issubset(tables):
+            tmp_path.unlink(missing_ok=True)
+            return RedirectResponse(url="/admin/backup?msg=Backup+file+is+missing+required+tables&type=error", status_code=303)
+        # Always save a safety snapshot before restoring
+        create_backup_file()
+        from app.config import DB_PATH
+        src = sqlite3.connect(str(tmp_path))
+        dst = sqlite3.connect(str(DB_PATH))
+        src.backup(dst)
+        dst.close()
+        src.close()
+    finally:
+        tmp_path.unlink(missing_ok=True)
+    return RedirectResponse(url="/admin/backup?msg=Database+restored+successfully!+Safety+backup+saved.&type=success", status_code=303)
+
+
+@app.post("/admin/backup/clear-data")
+def admin_clear_demo_data(request: Request, confirm_text: str = Form("")):
+    _require_admin(request)
+    if confirm_text.strip().upper() != "CLEAR":
+        return RedirectResponse(url="/admin/backup?msg=Type+CLEAR+to+confirm+wiping+records&type=error", status_code=303)
+    # Safety backup first so nothing is ever lost by accident
+    create_backup_file()
+    with get_conn() as conn:
+        for table in ("message_logs", "deal_sub_brokers", "brokerage_payments", "deals", "enquiries", "property_images", "properties", "sub_brokers"):
+            conn.execute(f"DELETE FROM {table}")
+        conn.commit()
+    return RedirectResponse(url="/admin/backup?msg=All+demo/business+records+cleared.+Admin+logins+kept.+Safety+backup+saved.&type=success", status_code=303)
 
 
 @app.post("/admin/account/password")
